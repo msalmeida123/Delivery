@@ -4,12 +4,8 @@ version: '3.8'
 # DELIVERY ADMIN - Stack para Portainer
 # =====================================================
 # 
-# INSTRUÇÕES:
-# 1. No Portainer, vá em Stacks > Add Stack
-# 2. Cole este conteúdo
-# 3. Configure as variáveis de ambiente:
-#    - DOMAIN: seu domínio (ex: delivery.meusite.com.br)
-# 4. Deploy!
+# Domínio: delivery.mindforge.dev.br
+# Repositório: https://github.com/msalmeida123/Delivery
 #
 # =====================================================
 
@@ -34,12 +30,12 @@ services:
         - traefik.constraint-label=traefik-public
         
         # Roteamento HTTP (redirect para HTTPS)
-        - traefik.http.routers.delivery-admin-http.rule=Host(`${DOMAIN}`)
+        - traefik.http.routers.delivery-admin-http.rule=Host(`delivery.mindforge.dev.br`)
         - traefik.http.routers.delivery-admin-http.entrypoints=http
         - traefik.http.routers.delivery-admin-http.middlewares=https-redirect
         
         # Roteamento HTTPS
-        - traefik.http.routers.delivery-admin-https.rule=Host(`${DOMAIN}`)
+        - traefik.http.routers.delivery-admin-https.rule=Host(`delivery.mindforge.dev.br`)
         - traefik.http.routers.delivery-admin-https.entrypoints=https
         - traefik.http.routers.delivery-admin-https.tls=true
         - traefik.http.routers.delivery-admin-https.tls.certresolver=le
