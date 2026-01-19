@@ -1,0 +1,74 @@
+version: '3.8'
+
+# =====================================================
+# DELIVERY ADMIN - Stack para Portainer
+# =====================================================
+# 
+# INSTRUÇÕES:
+# 1. No Portainer, vá em Stacks > Add Stack
+# 2. Cole este conteúdo
+# 3. Configure as variáveis de ambiente:
+#    - DOMAIN: seu domínio (ex: delivery.meusite.com.br)
+# 4. Deploy!
+#
+# =====================================================
+
+services:
+  delivery-admin:
+    build:
+      context: https://github.com/msalmeida123/Delivery.git#main
+      dockerfile: Dockerfile
+    image: delivery-admin:latest
+    networks:
+      - traefik-public
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        # Habilitar Traefik
+        - traefik.enable=true
+        - traefik.docker.network=traefik-public
+        - traefik.constraint-label=traefik-public
+        
+        # Roteamento HTTP (redirect para HTTPS)
+        - traefik.http.routers.delivery-admin-http.rule=Host(`${DOMAIN}`)
+        - traefik.http.routers.delivery-admin-http.entrypoints=http
+        - traefik.http.routers.delivery-admin-http.middlewares=https-redirect
+        
+        # Roteamento HTTPS
+        - traefik.http.routers.delivery-admin-https.rule=Host(`${DOMAIN}`)
+        - traefik.http.routers.delivery-admin-https.entrypoints=https
+        - traefik.http.routers.delivery-admin-https.tls=true
+        - traefik.http.routers.delivery-admin-https.tls.certresolver=le
+        
+        # Porta do serviço
+        - traefik.http.services.delivery-admin.loadbalancer.server.port=80
+      
+      # Configuração de update
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: start-first
+      
+      # Política de restart
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    
+    # Healthcheck
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  traefik-public:
+    external: true
